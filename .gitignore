@@ -16,6 +16,10 @@ downloads/
 *.tsv
 *.parquet
 !data/clean/providers_clean.parquet
+!/data/auxiliary/
+!/data/auxiliary/ca_county_acs_2024.csv
+!/data/auxiliary/ca_county_acs_2024_metadata.json
+!/data/auxiliary/README.md
 *.xlsx
 *.xls
 *.zip

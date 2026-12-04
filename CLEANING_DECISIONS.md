@@ -55,3 +55,30 @@ All five cleanings were checked against the same raw file. Counts below are from
 - **`Provider_Source` 2 and 3** (26,744 and 62,254 rows) have no specialty and no taxonomy. They appear to be a different record class (possibly the NMP/ORP providers DHCS added to the list), but this is unverified. They are kept and can be filtered by `Provider_Source`.
 - **FFS only.** The data excludes Managed Care providers and records no capacity or patient demand, so counts measure enrollment, not access.
 - **Committing data.** The repo `.gitignore` blocks data files; we added a narrow exception for the two cleaned output files only (17.8 MB). Raw `medical.csv` stays ignored. Confirm this is acceptable for the deliverable.
+
+## 5. Verified fields for the additional comparisons
+
+The actual cleaned Parquet was profiled using the project's installed PyArrow
+reader. It contains 372,778 rows. `FI_Provider_Type` is nonmissing on 330,934
+rows (41,844 missing); those rows are grouped under `Unknown` for county and
+statewide enrollment-record shares. `FI_Provider_Type_CD` is missing on
+26,744 rows. Shares use all California enrollment records, including Unknown,
+as the denominator.
+
+Provider-language fields are too incomplete for a county access comparison:
+`Threshold_Languages` has 2,107 nonmissing rows and 370,671 missing;
+`Other_Languages` has 199 nonmissing rows and 372,579 missing. These fields
+remain quality indicators only.
+
+The pinned provider extract's DHCS point-in-time snapshot date is unverified.
+The maximum `Enroll_Status_Eff_DT` (2026-09-04) describes an enrollment
+effective date and must not be presented as the extract snapshot date. The
+dashboard communicates this limitation.
+
+The additional household-income comparison uses the local compact extract in
+`data/auxiliary/ca_county_acs_2024.csv`, sourced from Census ACS 2024 5-year
+Table B19013. It retains the estimate, published 90% margin of error, five-
+digit county FIPS, ACS period, variable names, and availability status. Source
+URLs and checksums are in the companion metadata JSON. The join is by county
+FIPS and validates all 58 California counties. See
+`data/auxiliary/README.md` for regeneration details.

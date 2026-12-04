@@ -1,0 +1,21 @@
+{
+  "source_agency": "U.S. Census Bureau",
+  "dataset": "American Community Survey 2024 5-year Detailed Tables",
+  "period": "2020-2024",
+  "table": "B19013",
+  "measure": "Median household income in the past 12 months, in 2024 inflation-adjusted dollars",
+  "universe": "Households",
+  "estimate_field": "B19013_E001",
+  "margin_of_error_field": "B19013_M001",
+  "margin_of_error_confidence": "90%",
+  "geography_join": "Five-digit county FIPS (state 06 + county FIPS); Census GEO_ID",
+  "county_rows": 58,
+  "matched_counties": 58,
+  "unavailable_or_suppressed_counties": 0,
+  "source_table_url": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b19013.dat",
+  "source_geography_url": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/documentation/Geos20245YR.txt",
+  "source_table_sha256": "b25a176b0e6c339b6f3a2a0d3d8446bf06f5f080b4395993ec9a8313efb1c229",
+  "source_geography_sha256": "b87a1d1a4db9f826d0d133d20cbf7d011932f9ec2cfa74eacf8c9cf387aea344",
+  "prepared_on": "2026-12-02",
+  "special_values": "Negative Census special values are stored as blank with income_status=unavailable_or_suppressed; estimate annotations are not present in the table-based summary file."
+}

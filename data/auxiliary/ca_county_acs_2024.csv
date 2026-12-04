@@ -1,0 +1,59 @@
+county_fips,GEO_ID,median_household_income_estimate,median_household_income_moe,county_name,income_status,acs_vintage,acs_period,income_universe,income_variable,moe_variable,moe_confidence_level,income_dollars
+06001,0500000US06001,129367,1284,Alameda,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06003,0500000US06003,105521,8542,Alpine,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06005,0500000US06005,88044,4389,Amador,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06007,0500000US06007,67928,2444,Butte,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06009,0500000US06009,78647,6007,Calaveras,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06011,0500000US06011,75672,6385,Colusa,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06013,0500000US06013,127229,1713,Contra Costa,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06015,0500000US06015,67058,6573,Del Norte,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06017,0500000US06017,108845,3035,El Dorado,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06019,0500000US06019,74201,1322,Fresno,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06021,0500000US06021,67139,5144,Glenn,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06023,0500000US06023,61160,1660,Humboldt,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06025,0500000US06025,57681,2564,Imperial,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06027,0500000US06027,73991,4815,Inyo,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06029,0500000US06029,70210,1287,Kern,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06031,0500000US06031,70995,2735,Kings,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06033,0500000US06033,60621,2557,Lake,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06035,0500000US06035,67403,3407,Lassen,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06037,0500000US06037,90112,392,Los Angeles,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06039,0500000US06039,76627,3129,Madera,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06041,0500000US06041,149091,4474,Marin,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06043,0500000US06043,68412,6365,Mariposa,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06045,0500000US06045,68092,3254,Mendocino,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06047,0500000US06047,65510,2304,Merced,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06049,0500000US06049,59455,6095,Modoc,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06051,0500000US06051,99415,18554,Mono,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06053,0500000US06053,97230,1883,Monterey,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06055,0500000US06055,111471,4025,Napa,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06057,0500000US06057,89882,3998,Nevada,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06059,0500000US06059,116289,871,Orange,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06061,0500000US06061,115998,2483,Placer,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06063,0500000US06063,66031,6182,Plumas,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06065,0500000US06065,93074,1015,Riverside,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06067,0500000US06067,92175,1010,Sacramento,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06069,0500000US06069,114394,5136,San Benito,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06071,0500000US06071,85478,924,San Bernardino,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06073,0500000US06073,106268,949,San Diego,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06075,0500000US06075,140970,2593,San Francisco,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06077,0500000US06077,92179,1619,San Joaquin,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06079,0500000US06079,97446,2876,San Luis Obispo,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06081,0500000US06081,158855,2851,San Mateo,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06083,0500000US06083,98161,2430,Santa Barbara,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06085,0500000US06085,164281,1955,Santa Clara,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06087,0500000US06087,111093,2734,Santa Cruz,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06089,0500000US06089,72636,1972,Shasta,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06091,0500000US06091,63355,21034,Sierra,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06093,0500000US06093,59095,3737,Siskiyou,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06095,0500000US06095,100401,2108,Solano,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06097,0500000US06097,104674,2030,Sonoma,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06099,0500000US06099,81468,1473,Stanislaus,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06101,0500000US06101,79704,5306,Sutter,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06103,0500000US06103,63784,3435,Tehama,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06105,0500000US06105,53002,8924,Trinity,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06107,0500000US06107,71300,1532,Tulare,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06109,0500000US06109,77404,5095,Tuolumne,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06111,0500000US06111,109797,1753,Ventura,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06113,0500000US06113,91752,3365,Yolo,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars
+06115,0500000US06115,76373,4587,Yuba,available,2024 ACS 5-year,2020-2024,All county households,B19013_E001,B19013_M001,90%,2024 inflation-adjusted dollars

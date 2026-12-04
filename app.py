@@ -29,14 +29,19 @@ from provider_analysis import (
     county_analysis,
     data_quality,
     filter_options,
+    income_rate_join,
     load_eligible_data,
+    load_acs_income,
     load_provider_data,
+    provider_type_mix,
+    specialty_location_comparison,
 )
 
 
 ROOT = Path(__file__).parent
 PROVIDER_PATH = ROOT / "data" / "clean" / "providers_clean.parquet"
 ELIGIBLE_PATH = ROOT / "eligible_clean.csv"
+ACS_INCOME_PATH = ROOT / "data" / "auxiliary" / "ca_county_acs_2024.csv"
 COUNTIES_GEOJSON_PATH = ROOT / "data" / "boundaries" / "ca_counties.geojson"
 
 NAVY = "#103B67"
@@ -62,12 +67,14 @@ APP_COLUMNS = [
     "Provider_Number",
     "Service_Location_Number",
     "CountyName",
+    "FI_Provider_Type",
     "FI_Provider_Specialty",
     "specialty_status",
     "geo_status",
     "ca_county",
+    "ca_county_fips",
 ]
-CATEGORY_COLUMNS = ["CountyName", "FI_Provider_Specialty", "specialty_status", "geo_status"]
+CATEGORY_COLUMNS = ["CountyName", "FI_Provider_Type", "FI_Provider_Specialty", "specialty_status", "geo_status", "ca_county", "ca_county_fips"]
 
 
 @st.cache_resource(show_spinner="Loading cleaned provider and eligible data...")
@@ -77,7 +84,8 @@ def load_inputs():
     for column in CATEGORY_COLUMNS:
         providers[column] = providers[column].astype("category")
     eligible = load_eligible_data(ELIGIBLE_PATH)
-    return providers, eligible
+    income = load_acs_income(ACS_INCOME_PATH)
+    return providers, eligible, income
 
 
 def _slim_coords(coords, digits=4):
@@ -139,13 +147,13 @@ def geojson_subset(county_geojson, geoids):
 
 @st.cache_data(show_spinner=False)
 def get_filter_options():
-    providers, eligible = load_inputs()
+    providers, eligible, _ = load_inputs()
     return filter_options(providers, eligible)
 
 
 @st.cache_data(show_spinner=False)
 def get_data_quality():
-    providers, _ = load_inputs()
+    providers, _, _ = load_inputs()
     return data_quality(providers)
 
 
@@ -154,7 +162,7 @@ def get_data_quality():
 # (~385 MB per filter choice), which is what was crashing the app.
 @st.cache_data(show_spinner="Updating results...", max_entries=64)
 def get_outputs(specialty, county):
-    providers, eligible = load_inputs()
+    providers, eligible, income = load_inputs()
     analysis = county_analysis(providers, eligible, specialty)
     table = analysis["county_table"]
     if county != "All counties":
@@ -168,7 +176,15 @@ def get_outputs(specialty, county):
         "counties_below_median": analysis["counties_below_median"],
         "selected_county": selection.reset_index(drop=True),
         "data_quality": get_data_quality(),
+        "provider_type_mix": provider_type_mix(providers, county),
+        "income_rate_table": income_rate_join(table, providers, income),
     }
+
+
+@st.cache_data(show_spinner=False, max_entries=128)
+def get_specialty_location_outputs(county, specialties):
+    providers, _, _ = load_inputs()
+    return specialty_location_comparison(providers, county, specialties)
 
 
 def pct(value):
@@ -397,6 +413,64 @@ def make_comparison_chart(county_table, median, priority_names=(), selected_coun
     return figure
 
 
+def make_type_mix_chart(type_mix):
+    chart = type_mix.sort_values("county_pct", ascending=True)
+    figure = go.Figure()
+    figure.add_bar(y=chart["provider_type"], x=chart["county_pct"], name="Selected county", orientation="h", marker_color=TEAL)
+    figure.add_bar(y=chart["provider_type"], x=chart["statewide_pct"], name="California statewide", orientation="h", marker_color=NAVY)
+    figure.update_layout(barmode="group", height=max(520, 22 * len(chart)),
+                         margin=dict(l=0, r=30, t=15, b=35),
+                         xaxis_title="Share of enrollment records (%)", yaxis_title=None,
+                         plot_bgcolor="white", paper_bgcolor="white", legend_title=None)
+    figure.update_xaxes(gridcolor="#E8EDF2", ticksuffix="%", zeroline=False)
+    return figure
+
+
+def make_specialty_locations_chart(comparison):
+    figure = go.Figure(go.Bar(
+        x=comparison["provider_locations"], y=comparison["FI_Provider_Specialty"],
+        orientation="h", marker_color=TEAL,
+        hovertemplate="%{y}<br>Unique provider locations: %{x:,}<extra></extra>",
+    ))
+    figure.update_layout(height=max(320, 42 * len(comparison)),
+                         margin=dict(l=0, r=20, t=10, b=25),
+                         xaxis_title="Unique provider locations", yaxis_title=None,
+                         plot_bgcolor="white", paper_bgcolor="white")
+    figure.update_xaxes(gridcolor="#E8EDF2", zeroline=False)
+    return figure
+
+
+def make_income_scatter(income_table, selected_county):
+    plotted = income_table.dropna(subset=["median_household_income_estimate", "locations_per_10k"]).copy()
+    if plotted.empty:
+        return go.Figure()
+    plotted["selected"] = plotted["CountyName"].eq(selected_county)
+    figure = go.Figure()
+    for is_selected, label, color, size in [
+        (False, "Other counties", "#8996A5", 10),
+        (True, "Selected county", GOLD, 15),
+    ]:
+        group = plotted[plotted["selected"] == is_selected]
+        if group.empty:
+            continue
+        figure.add_trace(go.Scatter(
+            x=group["median_household_income_estimate"],
+            y=group["locations_per_10k"], mode="markers", name=label,
+            marker={"color": color, "size": size, "line": {"color": "white", "width": 1}},
+            customdata=group[["CountyName", "acs_period"]].to_numpy(),
+            hovertemplate=("<b>%{customdata[0]}</b><br>Median household income: $%{x:,.0f}"
+                           "<br>Provider locations per 10,000 eligibles: %{y:.2f}"
+                           "<br>ACS period: %{customdata[1]}<extra></extra>"),
+        ))
+    figure.update_layout(height=520, margin=dict(l=0, r=20, t=12, b=30),
+                         xaxis_title="Median household income (2024 dollars)",
+                         yaxis_title="Provider locations per 10,000 Medi-Cal eligibles",
+                         plot_bgcolor="white", paper_bgcolor="white", legend_title=None)
+    figure.update_xaxes(tickprefix="$", tickformat=",.0f", gridcolor="#E8EDF2")
+    figure.update_yaxes(gridcolor="#E8EDF2", zeroline=False)
+    return figure
+
+
 def apply_priority_county_selection():
     selection = st.session_state.get("priority_table")
     rows = selection.selection.rows if selection is not None else []
@@ -508,6 +582,12 @@ try:
             options["specialties"],
             index=0,
             help="Specialty results are exploratory because specialty values are incomplete.",
+        )
+        multi_specialties = st.multiselect(
+            "Compare specialties in this county",
+            options["specialties"][1:],
+            key="multi_specialty_filter",
+            help="Independent of the single-specialty rate filter. Counts distinct locations per specialty.",
         )
 
         st.selectbox(
@@ -737,6 +817,35 @@ try:
             config={"displayModeBar": False},
         )
 
+    st.markdown("<div class='section-title'>Provider-type mix: county and statewide</div>", unsafe_allow_html=True)
+    type_mix, county_type_records, statewide_type_records = outputs["provider_type_mix"]
+    if county == "All counties":
+        st.info("Choose a county in the sidebar to compare its provider-type mix with California statewide.")
+    else:
+        st.caption("Shares count enrollment records, not unique providers or locations. The statewide baseline always uses all California records and is independent of the single-specialty filter. Unknown includes blank provider-type labels.")
+        if not type_mix.empty:
+            st.plotly_chart(make_type_mix_chart(type_mix), width="stretch", config={"displayModeBar": False})
+            st.caption(f"Selected county: {county_type_records:,} enrollment records · California baseline: {statewide_type_records:,} enrollment records. Both distributions include Unknown and total 100%.")
+
+    st.markdown("<div class='section-title'>Multiple specialties within one county</div>", unsafe_allow_html=True)
+    if county == "All counties":
+        st.info("Choose a county in the sidebar to compare specialties.")
+    elif not multi_specialties:
+        st.info("Select one or more specialties in the sidebar to compare their unique provider locations.")
+    else:
+        specialty_counts, specialty_coverage = get_specialty_location_outputs(county, tuple(multi_specialties))
+        st.caption(f"{specialty_coverage['specified_records']:,} of {specialty_coverage['total_records']:,} county enrollment records have specified specialty data ({pct(specialty_coverage['coverage_pct'])}). Locations may appear in multiple specialties, so specialty counts can overlap. This multi-specialty control is independent of the single-specialty rate filter.")
+        st.plotly_chart(make_specialty_locations_chart(specialty_counts), width="stretch", config={"displayModeBar": False})
+
+    st.markdown("<div class='section-title'>County income and provider availability</div>", unsafe_allow_html=True)
+    income_table = outputs["income_rate_table"]
+    unavailable_income = int(income_table["median_household_income_estimate"].isna().sum())
+    st.caption("Each point is a California county. Median household income describes all county households, not specifically Medi-Cal households. Provider snapshot timing is unverified; provider and ACS periods differ, and this association does not establish causation. ACS 2024 covers 2020–2024.")
+    if unavailable_income:
+        st.warning(f"Income unavailable or suppressed for {unavailable_income} county(ies); those points are omitted from the scatterplot.")
+    if income_table["locations_per_10k"].notna().any():
+        st.plotly_chart(make_income_scatter(income_table, county if county != "All counties" else None), width="stretch", config={"displayModeBar": False})
+
     st.markdown(
         """
         <div class="notice">
@@ -759,6 +868,9 @@ try:
           capacity, travel time, language match, whether providers accept new
           patients, or Managed Care access.<br>
           County rates use the latest available eligible-population month.
+          The provider extract's snapshot date could not be verified from the
+          available source metadata; its latest enrollment-effective date is not
+          treated as a snapshot date. Income estimates are the 2020–2024 ACS period.
           County outlines use the California Department of Technology's public
           <a href="https://publish.data.ca.gov/dataset/california-county-boundaries-and-identifiers">county boundary dataset</a>.
         </div>

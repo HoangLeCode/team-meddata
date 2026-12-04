@@ -222,7 +222,7 @@ def provider_location_counts(providers, specialty=None):
     valid_ids = (locations['Provider_Number'].astype('string').str.strip().ne('') &
                  locations['Service_Location_Number'].astype('string').str.strip().ne(''))
     locations = locations[valid_ids].drop_duplicates(keys)
-    result = locations.groupby('ca_county').size().reset_index(name='provider_locations')
+    result = locations.groupby('ca_county', observed=True).size().reset_index(name='provider_locations')
     return result.rename(columns={'ca_county': 'CountyName'}).sort_values('CountyName').reset_index(drop=True)
 
 
@@ -307,7 +307,7 @@ def specialty_summary(providers, county=None):
     if county is not None and county != 'All counties':
         selected = selected[selected['ca_county'] == county]
     specified = selected[selected['specialty_status'] == 'specified']
-    result = specified.groupby('FI_Provider_Specialty')['Provider_Number'].nunique().reset_index(name='provider_count')
+    result = specified.groupby('FI_Provider_Specialty', observed=True)['Provider_Number'].nunique().reset_index(name='provider_count')
     result = result.sort_values(['provider_count', 'FI_Provider_Specialty'], ascending=[False, True]).reset_index(drop=True)
     total = len(selected)
     return result, {
@@ -317,7 +317,96 @@ def specialty_summary(providers, county=None):
     }
 
 
-def dashboard_outputs(providers, eligible, specialty=None, county=None):
+def provider_type_mix(providers, county):
+    """Compare selected-county type record shares with all California shares."""
+    require_columns(providers, ['geo_status', 'ca_county', 'FI_Provider_Type'])
+    california = providers[providers['geo_status'] == 'california'].copy()
+    if county is None or county == 'All counties':
+        return pd.DataFrame(), 0, 0
+    selected = california[california['ca_county'] == county].copy()
+    if selected.empty:
+        return pd.DataFrame(), 0, 0
+
+    def counts(frame, name):
+        kinds = frame['FI_Provider_Type'].astype('string').str.strip().replace('', pd.NA).fillna('Unknown')
+        return kinds.value_counts(dropna=False).rename_axis('provider_type').rename(name)
+
+    county_counts = counts(selected, 'county_records')
+    statewide_counts = counts(california, 'statewide_records')
+    result = pd.concat([county_counts, statewide_counts], axis=1).fillna(0).astype('int64')
+    result['county_pct'] = result['county_records'] / len(selected) * 100
+    result['statewide_pct'] = result['statewide_records'] / len(california) * 100
+    result = result.reset_index().sort_values('county_pct', ascending=False).reset_index(drop=True)
+    return result, len(selected), len(california)
+
+
+def specialty_location_comparison(providers, county, specialties):
+    """Count distinct locations per requested specialty within one CA county.
+
+    A location associated with multiple specified specialties is counted once
+    for each such specialty. Coverage is record-based, as are source statuses.
+    """
+    require_columns(providers, ['geo_status', 'ca_county', 'specialty_status',
+                                'FI_Provider_Specialty', 'Provider_Number',
+                                'Service_Location_Number'])
+    columns = ['FI_Provider_Specialty', 'provider_locations']
+    if county is None or county == 'All counties':
+        return pd.DataFrame(columns=columns), {'specified_records': 0, 'total_records': 0, 'coverage_pct': None}
+    selected = providers[(providers['geo_status'] == 'california') &
+                         (providers['ca_county'] == county)].copy()
+    total = len(selected)
+    specified = selected['specialty_status'].eq('specified')
+    specified_count = int(specified.sum())
+    coverage = 100 * specified_count / total if total else None
+    chosen = selected[specified & selected['FI_Provider_Specialty'].isin(specialties)].copy()
+    keys = ['Provider_Number', 'Service_Location_Number', 'ca_county']
+    chosen = chosen.dropna(subset=keys).drop_duplicates(['FI_Provider_Specialty', *keys])
+    result = (chosen.groupby('FI_Provider_Specialty', observed=True).size().rename('provider_locations')
+              .reindex(list(specialties), fill_value=0).rename_axis('FI_Provider_Specialty')
+              .reset_index())
+    return result, {'specified_records': specified_count, 'total_records': total, 'coverage_pct': coverage}
+
+
+def load_acs_income(path='data/auxiliary/ca_county_acs_2024.csv'):
+    """Load compact, locally stored Census county household-income estimates."""
+    income = pd.read_csv(path, dtype={'county_fips': 'string', 'GEO_ID': 'string'})
+    require_columns(income, ['county_fips', 'GEO_ID', 'county_name',
+                             'median_household_income_estimate',
+                             'median_household_income_moe', 'income_status',
+                             'acs_period', 'acs_vintage'])
+    income['county_fips'] = income['county_fips'].str.zfill(5)
+    if income['county_fips'].duplicated().any() or len(income) != 58:
+        raise ValueError('ACS income data must contain exactly 58 unique California county FIPS codes.')
+    if not income['county_fips'].str.fullmatch(r'06\d{3}').all():
+        raise ValueError('ACS income data contains a non-California county FIPS code.')
+    for column in ['median_household_income_estimate', 'median_household_income_moe']:
+        income[column] = pd.to_numeric(income[column], errors='coerce')
+        income.loc[income[column].lt(0), column] = pd.NA
+    income['income_status'] = income['median_household_income_estimate'].notna().map(
+        {True: 'available', False: 'unavailable_or_suppressed'}
+    )
+    if set(income['county_name']) != set(CA_COUNTIES):
+        raise ValueError('ACS county names do not match the 58 California counties.')
+    return income
+
+
+def income_rate_join(county_table, providers, income):
+    """Join county rates and ACS estimates by canonical 5-digit county FIPS."""
+    require_columns(providers, ['geo_status', 'ca_county', 'ca_county_fips'])
+    county_fips = providers.loc[providers['geo_status'].eq('california'),
+                                ['ca_county', 'ca_county_fips']].drop_duplicates()
+    if county_fips['ca_county'].duplicated().any() or county_fips['ca_county_fips'].duplicated().any():
+        raise ValueError('Provider county/FIPS crosswalk is not one-to-one.')
+    county_fips = county_fips.rename(columns={'ca_county': 'CountyName', 'ca_county_fips': 'county_fips'})
+    county_fips['county_fips'] = county_fips['county_fips'].astype('string').str.zfill(5)
+    base = county_table.merge(county_fips, on='CountyName', how='left', validate='one_to_one')
+    joined = base.merge(income, on='county_fips', how='left', validate='one_to_one', suffixes=('', '_acs'))
+    if len(joined) != len(county_table):
+        raise ValueError('ACS join changed the provider rate county row count.')
+    return joined
+
+
+def dashboard_outputs(providers, eligible, specialty=None, county=None, acs_income=None):
     """Return all MVP backend outputs; county selection never changes benchmark."""
     # Validate selections before calculating; a typo must not create zero rates.
     options = filter_options(providers, eligible)
@@ -341,7 +430,10 @@ def dashboard_outputs(providers, eligible, specialty=None, county=None):
         'selected_county': selection.reset_index(drop=True),
         'selected_provider_records': selected.reset_index(drop=True),
         'specialty_coverage': specialty_summary(providers, county)[1],
+        'provider_type_mix': provider_type_mix(providers, county),
     })
+    if acs_income is not None:
+        outputs['income_rate_table'] = income_rate_join(outputs['county_table'], providers, acs_income)
     return outputs
 
 

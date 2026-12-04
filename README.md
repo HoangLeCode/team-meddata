@@ -17,6 +17,23 @@ priority-county table, and a statewide-median comparison chart. If the
 canonical Parquet is not present, first run the established provider-cleaning
 pipeline to recreate `data/clean/providers_clean.parquet`.
 
+The dashboard also compares provider-type enrollment-record shares for a
+selected county against all California records, compares multiple specialties
+by unique location within a selected county, and plots county household income
+against the existing provider-location rate. The multi-specialty selector is
+independent of the single-specialty rate filter. Local ACS source data and
+provenance are in `data/auxiliary/`; the application makes no runtime Census
+API call. Provider extract snapshot timing has not been verified and is
+disclosed as such in the app.
+
+The cleaned Parquet profile found 41,844 of 372,778 provider records lack
+`FI_Provider_Type`; 370,671 lack `Threshold_Languages`; and 372,579 lack
+`Other_Languages`. Unknown provider types are included in both percentage
+denominators. The ACS extract contains all 58 counties joined by five-digit
+FIPS, and includes B19013 estimates, 90% margins of error, 2020–2024 period
+metadata, and income availability status. See `BUILD_SPEC.md` and
+`data/auxiliary/README.md` for definitions and source details.
+
 ## Intended Users and Decisions
 
 The dashboard is designed for healthcare planners, public health researchers, and healthcare organizations.
