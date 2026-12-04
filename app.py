@@ -24,6 +24,7 @@ import pandas as pd  # noqa: E402
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
+from dashboard_charts import make_income_scatter
 
 from provider_analysis import (
     county_analysis,
@@ -33,6 +34,7 @@ from provider_analysis import (
     load_eligible_data,
     load_acs_income,
     load_provider_data,
+    provider_type_chart_subset,
     provider_type_mix,
     specialty_location_comparison,
 )
@@ -414,7 +416,7 @@ def make_comparison_chart(county_table, median, priority_names=(), selected_coun
 
 
 def make_type_mix_chart(type_mix):
-    chart = type_mix.sort_values("county_pct", ascending=True)
+    chart = provider_type_chart_subset(type_mix).sort_values("county_pct", ascending=True)
     figure = go.Figure()
     figure.add_bar(y=chart["provider_type"], x=chart["county_pct"], name="Selected county", orientation="h", marker_color=TEAL)
     figure.add_bar(y=chart["provider_type"], x=chart["statewide_pct"], name="California statewide", orientation="h", marker_color=NAVY)
@@ -437,37 +439,6 @@ def make_specialty_locations_chart(comparison):
                          xaxis_title="Unique provider locations", yaxis_title=None,
                          plot_bgcolor="white", paper_bgcolor="white")
     figure.update_xaxes(gridcolor="#E8EDF2", zeroline=False)
-    return figure
-
-
-def make_income_scatter(income_table, selected_county):
-    plotted = income_table.dropna(subset=["median_household_income_estimate", "locations_per_10k"]).copy()
-    if plotted.empty:
-        return go.Figure()
-    plotted["selected"] = plotted["CountyName"].eq(selected_county)
-    figure = go.Figure()
-    for is_selected, label, color, size in [
-        (False, "Other counties", "#8996A5", 10),
-        (True, "Selected county", GOLD, 15),
-    ]:
-        group = plotted[plotted["selected"] == is_selected]
-        if group.empty:
-            continue
-        figure.add_trace(go.Scatter(
-            x=group["median_household_income_estimate"],
-            y=group["locations_per_10k"], mode="markers", name=label,
-            marker={"color": color, "size": size, "line": {"color": "white", "width": 1}},
-            customdata=group[["CountyName", "acs_period"]].to_numpy(),
-            hovertemplate=("<b>%{customdata[0]}</b><br>Median household income: $%{x:,.0f}"
-                           "<br>Provider locations per 10,000 eligibles: %{y:.2f}"
-                           "<br>ACS period: %{customdata[1]}<extra></extra>"),
-        ))
-    figure.update_layout(height=520, margin=dict(l=0, r=20, t=12, b=30),
-                         xaxis_title="Median household income (2024 dollars)",
-                         yaxis_title="Provider locations per 10,000 Medi-Cal eligibles",
-                         plot_bgcolor="white", paper_bgcolor="white", legend_title=None)
-    figure.update_xaxes(tickprefix="$", tickformat=",.0f", gridcolor="#E8EDF2")
-    figure.update_yaxes(gridcolor="#E8EDF2", zeroline=False)
     return figure
 
 
@@ -825,7 +796,32 @@ try:
         st.caption("Shares count enrollment records, not unique providers or locations. The statewide baseline always uses all California records and is independent of the single-specialty filter. Unknown includes blank provider-type labels.")
         if not type_mix.empty:
             st.plotly_chart(make_type_mix_chart(type_mix), width="stretch", config={"displayModeBar": False})
-            st.caption(f"Selected county: {county_type_records:,} enrollment records · California baseline: {statewide_type_records:,} enrollment records. Both distributions include Unknown and total 100%.")
+            st.caption(f"Top 10 types by selected-county share, plus Unknown when needed. Displayed shares may not sum to 100%; percentages use full-record denominators (county: {county_type_records:,}; California: {statewide_type_records:,}) and are not renormalized.")
+
+            st.markdown("#### All provider types")
+            st.caption(f"Search and sort the complete set of {len(type_mix)} categories, including rare categories and Unknown.")
+            type_search = st.text_input("Search provider types", placeholder="Enter a type name", key="provider_type_search")
+            sort_column = st.selectbox(
+                "Sort provider-type table by",
+                ["County share (%)", "Statewide share (%)", "Provider type"],
+                key="provider_type_sort_column",
+            )
+            descending = st.checkbox("Descending order", value=True, key="provider_type_sort_descending")
+            table = type_mix.rename(columns={
+                "provider_type": "Provider type",
+                "county_records": "County enrollment records",
+                "county_pct": "County share (%)",
+                "statewide_records": "California enrollment records",
+                "statewide_pct": "Statewide share (%)",
+            })[[
+                "Provider type", "County enrollment records", "County share (%)",
+                "California enrollment records", "Statewide share (%)",
+            ]].copy()
+            if type_search.strip():
+                table = table[table["Provider type"].str.contains(type_search.strip(), case=False, regex=False)]
+            table = table.sort_values(sort_column, ascending=not descending, kind="stable").reset_index(drop=True)
+            st.caption(f"Showing {len(table)} of {len(type_mix)} provider-type categories.")
+            st.dataframe(table, width="stretch", height=360, hide_index=True)
 
     st.markdown("<div class='section-title'>Multiple specialties within one county</div>", unsafe_allow_html=True)
     if county == "All counties":
@@ -840,7 +836,7 @@ try:
     st.markdown("<div class='section-title'>County income and provider availability</div>", unsafe_allow_html=True)
     income_table = outputs["income_rate_table"]
     unavailable_income = int(income_table["median_household_income_estimate"].isna().sum())
-    st.caption("Each point is a California county. Median household income describes all county households, not specifically Medi-Cal households. Provider snapshot timing is unverified; provider and ACS periods differ, and this association does not establish causation. ACS 2024 covers 2020–2024.")
+    st.caption("Use the single-specialty filter to update provider rates on the vertical axis. County selection highlights that county while keeping all other counties visible. Median household income describes all county households, not specifically Medi-Cal households. Provider snapshot timing is unverified; provider and ACS periods differ, and this association does not establish causation. ACS 2024 covers 2020–2024.")
     if unavailable_income:
         st.warning(f"Income unavailable or suppressed for {unavailable_income} county(ies); those points are omitted from the scatterplot.")
     if income_table["locations_per_10k"].notna().any():

@@ -121,7 +121,12 @@ California enrollment records in each `FI_Provider_Type` with percentages
 among all California records. The statewide baseline is never restricted by
 the existing specialty selector. Blank or missing type labels are grouped as
 `Unknown`; Unknown is included in each denominator, so both distributions sum
-to 100%. The unit is enrollment records, not distinct providers or locations.
+to 100% in the complete comparison. The chart shows the ten types with the
+largest selected-county shares, plus Unknown if it is not in that set. The
+chart compares those same categories against statewide shares without
+renormalizing; displayed shares may not total 100%. A searchable, sortable
+table contains all provider-type categories, including rare categories and
+Unknown. The unit is enrollment records, not distinct providers or locations.
 
 **Multiple specialties within a county:** A separate multi-select control lets
 the user compare several specified specialties for the selected county. For
@@ -137,7 +142,8 @@ single-specialty filter. With All counties selected, prompt for a county.
 income (Table B19013) against the existing county provider-location rate.
 Income joins by five-digit county FIPS. The existing single-specialty filter
 updates provider rates; selecting a county highlights its point while all
-other counties remain visible. Hover shows county, income, rate and ACS
+other counties remain visible. Hover shows county, income estimate, published
+90% margin of error, provider-location count, eligible count, rate and ACS
 period. Unavailable or suppressed income estimates are explicitly flagged and
 omitted from the scatter. Income is for all county households, not specifically
 Medi-Cal households. The provider extract's snapshot date has not been
@@ -166,7 +172,7 @@ The dashboard explains that:
 | California map | Where is relative provider availability lowest? | `CountyName` and county-level rate | Color each county by `locations_per_10k` | Specialty |
 | Priority table | Which counties have the lowest valid rates? | County-level analysis table | Sort rate ascending and keep the first five counties | Specialty |
 | Comparison chart | How do priority counties compare with the statewide median? | Priority table and statewide median | Plot county rates with a median reference line | Specialty |
-| Provider-type comparison | How does a county's provider-type enrollment-record mix compare with California? | `FI_Provider_Type`, `geo_status`, `ca_county` | Share of enrollment records by type, with null/blank as `Unknown`; selected county compared with all California records | County only; independent of specialty |
+| Provider-type comparison | How does a county's provider-type enrollment-record mix compare with California? | `FI_Provider_Type`, `geo_status`, `ca_county` | Complete shares include null/blank as `Unknown`; chart displays top 10 by county share plus Unknown if needed, using full county/state denominators without renormalization; searchable/sortable table includes all categories | County only; independent of specialty |
 | Multi-specialty comparison | How many unique enrolled locations in this county have each selected specialty? | `Provider_Number`, `Service_Location_Number`, `ca_county`, `FI_Provider_Specialty`, `specialty_status` | For each selected specified specialty, deduplicate provider-location-county keys and count; counts overlap across specialties | County and multi-select specialties; independent of single-specialty filter |
 | Income-rate scatter | Is county household income associated with the existing provider-location rate? | Existing rate table plus ACS `B19013_E001`, `B19013_M001`, five-digit county FIPS | Join all 58 counties by FIPS; scatter income against rate, retaining MOE and omitting unavailable income points | Existing single-specialty filter and county highlight |
 

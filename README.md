@@ -18,10 +18,14 @@ canonical Parquet is not present, first run the established provider-cleaning
 pipeline to recreate `data/clean/providers_clean.parquet`.
 
 The dashboard also compares provider-type enrollment-record shares for a
-selected county against all California records, compares multiple specialties
-by unique location within a selected county, and plots county household income
-against the existing provider-location rate. The multi-specialty selector is
-independent of the single-specialty rate filter. Local ACS source data and
+selected county against all California records. Its compact chart shows the
+top ten types by county share plus Unknown when needed, without renormalizing;
+a searchable, sortable table retains every category. It also compares multiple
+specialties by unique location within a selected county and plots county
+household income against the existing provider-location rate. Scatter hover
+includes the ACS 90% margin of error, provider-location count, and eligible
+count. The multi-specialty selector is independent of the single-specialty
+rate filter. Local ACS source data and
 provenance are in `data/auxiliary/`; the application makes no runtime Census
 API call. Provider extract snapshot timing has not been verified and is
 disclosed as such in the app.

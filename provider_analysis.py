@@ -340,6 +340,20 @@ def provider_type_mix(providers, county):
     return result, len(selected), len(california)
 
 
+def provider_type_chart_subset(type_mix, top_n=10):
+    """Return top county-share categories plus Unknown, without renormalizing."""
+    if type_mix.empty:
+        return type_mix.copy()
+    ordered = type_mix.sort_values(
+        ['county_pct', 'provider_type'], ascending=[False, True], kind='stable'
+    )
+    subset = ordered.head(top_n).copy()
+    unknown = ordered[ordered['provider_type'].eq('Unknown')]
+    if not unknown.empty and not subset['provider_type'].eq('Unknown').any():
+        subset = pd.concat([subset, unknown.head(1)], ignore_index=True)
+    return subset.reset_index(drop=True)
+
+
 def specialty_location_comparison(providers, county, specialties):
     """Count distinct locations per requested specialty within one CA county.
 
