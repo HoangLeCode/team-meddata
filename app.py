@@ -916,7 +916,136 @@ try:
         st.warning(f"Income unavailable or suppressed for {unavailable_income} county(ies); those points are omitted from the scatterplot.")
     if income_table["locations_per_10k"].notna().any():
         st.plotly_chart(make_income_scatter(income_table, county if county != "All counties" else None), width="stretch", config={"displayModeBar": False})
+    # Key Findings & Recommendations
+    st.markdown(
+        "<div class='section-title'>Key Findings & Recommendations</div>",
+        unsafe_allow_html=True,
+    )
 
+    st.caption(f"Current specialty: {specialty}")
+
+    if county == "All counties":
+        col1, col2 = st.columns(2)
+
+        col1.metric(
+            "Statewide median",
+            rate(median)
+        )
+
+        col2.metric(
+            "Counties below median",
+            outputs["counties_below_median"]
+        )
+
+    else:
+        selected_rows = outputs["selected_county"]
+
+        if not selected_rows.empty:
+            selected_rate = selected_rows.iloc[0]["locations_per_10k"]
+
+            col1, col2, col3 = st.columns(3)
+
+            col1.metric(
+                "Selected county rate",
+                rate(selected_rate)
+            )
+
+            col2.metric(
+                "Statewide median",
+                rate(median)
+            )
+
+            if pd.notna(selected_rate) and pd.notna(median):
+                difference = selected_rate - median
+
+                col3.metric(
+                    "Difference from median",
+                    f"{difference:+.2f}"
+                )
+
+                if difference < 0:
+                    st.markdown(
+                        f"**County availability:** {county} is below "
+                        "the statewide median and may warrant "
+                        "further investigation."
+                    )
+                else:
+                    st.markdown(
+                        f"**County availability:** {county} is at "
+                        "or above the statewide median."
+                    )
+            else:
+                col3.metric("Difference from median", "N/A")
+                st.info("County comparison is unavailable.")
+
+    # Priority counties
+    priority_names = priority["CountyName"].head(5).tolist()
+
+    if priority_names:
+        st.markdown(
+            "**Priority counties for follow-up:** "
+            + ", ".join(priority_names)
+            + "."
+        )
+    else:
+        st.markdown(
+            "**Priority counties for follow-up:** "
+            "No priority counties identified for this selection."
+        )
+
+    # Income and provider availability relationship
+    valid_income = income_table.dropna(
+        subset=[
+            "median_household_income_estimate",
+            "locations_per_10k"
+        ]
+    )
+
+    n_counties = len(valid_income)
+
+    if n_counties >= 2:
+        income_corr = valid_income[
+            "median_household_income_estimate"
+        ].corr(
+            valid_income["locations_per_10k"]
+        )
+
+        if pd.notna(income_corr):
+            if income_corr >= 0.1:
+                relationship = "a positive relationship"
+            elif income_corr <= -0.1:
+                relationship = "a negative relationship"
+            else:
+                relationship = "little linear relationship"
+
+            st.markdown(
+                f"**Income relationship:** Household income and "
+                f"provider availability show {relationship} "
+                f"(Pearson r = {income_corr:.2f}, "
+                f"n = {n_counties} counties)."
+            )
+        else:
+            st.markdown(
+                "**Income relationship:** Correlation is unavailable."
+            )
+    else:
+        st.markdown(
+            "**Income relationship:** Insufficient data "
+            "to calculate correlation."
+        )
+
+    # Recommended action
+    st.markdown(
+        "**Recommended action:** Further investigate counties "
+        "with low relative provider availability while considering "
+        "population needs and data limitations."
+    )
+
+    st.caption(
+        "Rates are measured per 10,000 Medi-Cal eligibles. "
+        "These findings are exploratory, do not establish "
+        "causation, and do not confirm provider shortages."
+    )
     st.markdown(
         """
         <div class="notice">
