@@ -416,15 +416,61 @@ def make_comparison_chart(county_table, median, priority_names=(), selected_coun
 
 
 def make_type_mix_chart(type_mix):
-    chart = provider_type_chart_subset(type_mix).sort_values("county_pct", ascending=True)
+    chart = provider_type_chart_subset(type_mix).sort_values(
+        "county_pct", ascending=True
+    )
+
     figure = go.Figure()
-    figure.add_bar(y=chart["provider_type"], x=chart["county_pct"], name="Selected county", orientation="h", marker_color=TEAL)
-    figure.add_bar(y=chart["provider_type"], x=chart["statewide_pct"], name="California statewide", orientation="h", marker_color=NAVY)
-    figure.update_layout(barmode="group", height=max(520, 22 * len(chart)),
-                         margin=dict(l=0, r=30, t=15, b=35),
-                         xaxis_title="Share of enrollment records (%)", yaxis_title=None,
-                         plot_bgcolor="white", paper_bgcolor="white", legend_title=None)
-    figure.update_xaxes(gridcolor="#E8EDF2", ticksuffix="%", zeroline=False)
+
+    figure.add_bar(
+        y=chart["provider_type"],
+        x=chart["county_pct"],
+        name="Selected county",
+        orientation="h",
+        marker_color=TEAL,
+        texttemplate="%{x:.1f}%",
+        textposition="outside",
+        cliponaxis=False,
+        hovertemplate="%{y}<br>Selected county: %{x:.1f}%<extra></extra>"
+    )
+
+    figure.add_bar(
+        y=chart["provider_type"],
+        x=chart["statewide_pct"],
+        name="California statewide",
+        orientation="h",
+        marker_color="#8996A5",
+        texttemplate="%{x:.1f}%",
+        textposition="outside",
+        cliponaxis=False,
+        hovertemplate="%{y}<br>California statewide: %{x:.1f}%<extra></extra>"
+    )
+
+    maximum = max(
+        chart["county_pct"].max(),
+        chart["statewide_pct"].max()
+    ) if not chart.empty else 0
+
+    figure.update_layout(
+        barmode="group",
+        height=max(520, 32 * len(chart)),
+        margin=dict(l=0, r=70, t=15, b=35),
+        xaxis_title="Share of enrollment records (%)",
+        yaxis_title=None,
+        plot_bgcolor="white",
+        paper_bgcolor="white",
+        legend_title=None
+    )
+
+    figure.update_xaxes(
+        gridcolor="#E8EDF2",
+        ticksuffix="%",
+        zeroline=False,
+        range=[0, max(1, maximum * 1.2)]
+    )
+
+    figure.update_yaxes(automargin=True)
+
     return figure
 
 
