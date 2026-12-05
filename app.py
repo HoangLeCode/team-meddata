@@ -429,16 +429,45 @@ def make_type_mix_chart(type_mix):
 
 
 def make_specialty_locations_chart(comparison):
+    chart = comparison.sort_values(
+        "provider_locations", ascending=True
+    )
+
     figure = go.Figure(go.Bar(
-        x=comparison["provider_locations"], y=comparison["FI_Provider_Specialty"],
-        orientation="h", marker_color=TEAL,
-        hovertemplate="%{y}<br>Unique provider locations: %{x:,}<extra></extra>",
+        x=chart["provider_locations"],
+        y=chart["FI_Provider_Specialty"],
+        orientation="h",
+        marker_color=TEAL,
+        texttemplate="%{x:,}",
+        textposition="outside",
+        textfont=dict(size=12, color="#1D2B3A"),
+        constraintext="none",
+        cliponaxis=False,
+        hovertemplate=(
+            "<b>%{y}</b><br>"
+            "Unique provider locations: %{x:,}"
+            "<extra></extra>"
+        ),
     ))
-    figure.update_layout(height=max(320, 42 * len(comparison)),
-                         margin=dict(l=0, r=20, t=10, b=25),
-                         xaxis_title="Unique provider locations", yaxis_title=None,
-                         plot_bgcolor="white", paper_bgcolor="white")
-    figure.update_xaxes(gridcolor="#E8EDF2", zeroline=False)
+
+    figure.update_layout(
+        height=max(320, 50 * len(chart)),
+        margin=dict(l=0, r=60, t=15, b=35),
+        xaxis_title="Unique provider locations",
+        yaxis_title=None,
+        plot_bgcolor="white",
+        paper_bgcolor="white",
+        bargap=0.3,
+    )
+
+    figure.update_xaxes(
+        gridcolor="#E8EDF2",
+        zeroline=False,
+        rangemode="tozero"
+    )
+
+    figure.update_yaxes(automargin=True)
+
     return figure
 
 
